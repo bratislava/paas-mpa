@@ -14,8 +14,8 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { useCityAccountSignIn } from '@/modules/auth/hooks/useCityAccountSignIn'
 import { clientApi } from '@/modules/backend/client-api'
 import {
+  ConsentCategory,
   TrackConsentChangePropertiesDtoActionEnum,
-  TrackConsentChangePropertiesDtoCategoryEnum,
 } from '@/modules/backend/openapi-generated'
 import { useAuthStoreUpdateContext } from '@/state/AuthStoreProvider/useAuthStoreUpdateContext'
 
@@ -76,21 +76,21 @@ const NotificationsHowPage = () => {
       await clientApi.consentControllerTrackConsentChange({
         properties: {
           action: TrackConsentChangePropertiesDtoActionEnum.Accept,
-          category: TrackConsentChangePropertiesDtoCategoryEnum.General,
+          category: ConsentCategory.General,
           valid_until: 'unlimited',
         },
       })
       await clientApi.consentControllerTrackConsentChange({
         properties: {
           action: TrackConsentChangePropertiesDtoActionEnum.Accept,
-          category: TrackConsentChangePropertiesDtoCategoryEnum.FineEmail,
+          category: ConsentCategory.FineEmail,
           valid_until: 'unlimited',
         },
       })
       await clientApi.consentControllerTrackConsentChange({
         properties: {
           action: TrackConsentChangePropertiesDtoActionEnum.Accept,
-          category: TrackConsentChangePropertiesDtoCategoryEnum.FineSms,
+          category: ConsentCategory.FineSms,
           valid_until: 'unlimited',
         },
       })

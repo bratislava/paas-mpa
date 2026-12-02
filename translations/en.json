@@ -271,6 +271,7 @@
   "PurchaseBottomSheet.creditBpkUsed": "Bonus card",
   "PurchaseBottomSheet.creditNpkUsed": "Visitor card",
   "PurchaseBottomSheet.parkingTime": "Parking {{time}}",
+  "PurchaseBottomSheet.serviceFee": "Service fee",
   "PurchaseBottomSheet.tax": "Tax",
   "PurchaseScreen.backToMap": "Back to map",
   "PurchaseScreen.chooseParkingZoneEmptyControlLabel": "Choose parking zone",
