@@ -183,7 +183,7 @@ export const announcementsOptions = (
 ) =>
   queryOptions({
     queryKey: ['Announcements'],
-    queryFn: () => clientApi.announcementsControllerAnnouncementsGetMany(language, page, pageSize),
+    queryFn: () => clientApi.announcementsControllerAnnouncementsGetMany(page, pageSize, language),
     select: (res) => res.data,
     // TODO: remove this when the backend has test announcements data
     enabled: false,

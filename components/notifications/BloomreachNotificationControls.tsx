@@ -13,11 +13,10 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { clientApi } from '@/modules/backend/client-api'
 import { consentsOptions } from '@/modules/backend/constants/queryOptions'
 import {
-  ConsentItemDtoCategoryEnum,
+  ConsentCategory,
   ConsentResponseDto,
   TrackConsentChangeBodyDto,
   TrackConsentChangePropertiesDtoActionEnum,
-  TrackConsentChangePropertiesDtoCategoryEnum,
 } from '@/modules/backend/openapi-generated'
 
 export const BloomreachNotificationControls = () => {
@@ -79,27 +78,27 @@ export const BloomreachNotificationControls = () => {
     )
   }
 
-  const getConsentValue = (category: ConsentItemDtoCategoryEnum) =>
+  const getConsentValue = (category: ConsentCategory) =>
     query.data?.consents.find((c) => c.category === category)?.valid ?? false
 
-  const handleChange = (category: TrackConsentChangePropertiesDtoCategoryEnum, value: boolean) => {
+  const handleChange = (category: ConsentCategory, value: boolean) => {
     // Connect Email and SMS settings - SMS notifications are allowed only when Email notifications are enabled.
     // When disabling Email notification, disable also SMS notification
-    if (category === TrackConsentChangePropertiesDtoCategoryEnum.FineEmail && value === false) {
+    if (category === ConsentCategory.FineEmail && value === false) {
       mutation.mutate({
         properties: {
           action: TrackConsentChangePropertiesDtoActionEnum.Reject,
-          category: TrackConsentChangePropertiesDtoCategoryEnum.FineSms,
+          category: ConsentCategory.FineSms,
           valid_until: 'unlimited',
         },
       })
     }
     // When enabling SMS notification, enable also Email notification
-    if (category === TrackConsentChangePropertiesDtoCategoryEnum.FineSms && value === true) {
+    if (category === ConsentCategory.FineSms && value === true) {
       mutation.mutate({
         properties: {
           action: TrackConsentChangePropertiesDtoActionEnum.Accept,
-          category: TrackConsentChangePropertiesDtoCategoryEnum.FineEmail,
+          category: ConsentCategory.FineEmail,
           valid_until: 'unlimited',
         },
       })
@@ -132,30 +131,26 @@ export const BloomreachNotificationControls = () => {
           title={t('bloomreachNotifications.fine.email.title')}
           description={t('bloomreachNotifications.fine.email.description')}
           accessibilityLabel={t('bloomreachNotifications.fine.email.accessibilityLabel')}
-          value={getConsentValue(ConsentItemDtoCategoryEnum.FineEmail)}
+          value={getConsentValue(ConsentCategory.FineEmail)}
           // disabled={mutation.isPending}
-          onValueChange={(value) =>
-            handleChange(TrackConsentChangePropertiesDtoCategoryEnum.FineEmail, value)
-          }
+          onValueChange={(value) => handleChange(ConsentCategory.FineEmail, value)}
         />
         <SwitchControl
           title={t('bloomreachNotifications.fine.sms.title')}
           description={t('bloomreachNotifications.fine.sms.description')}
           accessibilityLabel={t('bloomreachNotifications.fine.sms.accessibilityLabel')}
-          value={getConsentValue(ConsentItemDtoCategoryEnum.FineSms)}
+          value={getConsentValue(ConsentCategory.FineSms)}
           // disabled={mutation.isPending}
-          onValueChange={(value) =>
-            handleChange(TrackConsentChangePropertiesDtoCategoryEnum.FineSms, value)
-          }
+          onValueChange={(value) => handleChange(ConsentCategory.FineSms, value)}
         />
         {/* <SwitchControl
           title={t('bloomreachNotifications.fine.push.title')}
           description={t('bloomreachNotifications.fine.push.description')}
           accessibilityLabel={t('bloomreachNotifications.fine.push.accessibilityLabel')}
-          value={getConsentValue(ConsentItemDtoCategoryEnum.FinePush)}
+          value={getConsentValue(ConsentCategory.FinePush)}
           disabled={mutation.isPending}
           onValueChange={(value) =>
-            handleChange(TrackConsentChangePropertiesDtoCategoryEnum.FinePush, value)
+            handleChange(ConsentCategory.FinePush, value)
           }
         /> */}
       </Field>
@@ -165,30 +160,30 @@ export const BloomreachNotificationControls = () => {
           title={t('bloomreachNotifications.expiration.email.title')}
           description={t('bloomreachNotifications.expiration.email.description')}
           accessibilityLabel={t('bloomreachNotifications.expiration.email.accessibilityLabel')}
-          value={getConsentValue(ConsentItemDtoCategoryEnum.CardExpirationEmail)}
+          value={getConsentValue(ConsentCategory.CardExpirationEmail)}
           disabled={mutation.isPending}
           onValueChange={(value) =>
-            handleChange(TrackConsentChangePropertiesDtoCategoryEnum.CardExpirationEmail, value)
+            handleChange(ConsentCategory.CardExpirationEmail, value)
           }
         />
         <SwitchControl
           title={t('bloomreachNotifications.expiration.sms.title')}
           description={t('bloomreachNotifications.expiration.sms.description')}
           accessibilityLabel={t('bloomreachNotifications.expiration.sms.accessibilityLabel')}
-          value={getConsentValue(ConsentItemDtoCategoryEnum.CardExpirationSms)}
+          value={getConsentValue(ConsentCategory.CardExpirationSms)}
           disabled={mutation.isPending}
           onValueChange={(value) =>
-            handleChange(TrackConsentChangePropertiesDtoCategoryEnum.CardExpirationSms, value)
+            handleChange(ConsentCategory.CardExpirationSms, value)
           }
         />
         <SwitchControl
           title={t('bloomreachNotifications.expiration.push.title')}
           description={t('bloomreachNotifications.expiration.push.description')}
           accessibilityLabel={t('bloomreachNotifications.expiration.push.accessibilityLabel')}
-          value={getConsentValue(ConsentItemDtoCategoryEnum.CardExpirationPush)}
+          value={getConsentValue(ConsentCategory.CardExpirationPush)}
           disabled={mutation.isPending}
           onValueChange={(value) =>
-            handleChange(TrackConsentChangePropertiesDtoCategoryEnum.CardExpirationPush, value)
+            handleChange(ConsentCategory.CardExpirationPush, value)
           }
         />
       </Field> */}
