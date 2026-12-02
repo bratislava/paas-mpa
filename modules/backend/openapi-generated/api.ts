@@ -12,23 +12,26 @@
  * Do not edit the class manually.
  */
 
-import type { AxiosInstance, AxiosPromise, AxiosRequestConfig } from 'axios'
-import globalAxios from 'axios'
 import type { Configuration } from './configuration'
+import type { AxiosPromise, AxiosInstance, AxiosRequestConfig } from 'axios'
+import globalAxios from 'axios'
 // Some imports not used depending on template conditions
 // @ts-ignore
-import type { RequestArgs } from './base'
 import {
   DUMMY_BASE_URL,
   assertParamExists,
-  createRequestFunction,
-  serializeDataIfNeeded,
+  setApiKeyToObject,
+  setBasicAuthToObject,
   setBearerAuthToObject,
+  setOAuthToObject,
   setSearchParams,
+  serializeDataIfNeeded,
   toPathString,
+  createRequestFunction,
 } from './common'
+import type { RequestArgs } from './base'
 // @ts-ignore
-import { BASE_PATH, BaseAPI, RequiredError } from './base'
+import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError } from './base'
 
 /**
  *
@@ -127,17 +130,35 @@ export interface CaptureUncapturedPaymentsRequestDto {
   ids: Array<number>
 }
 /**
+ * Consent category
+ * @export
+ * @enum {string}
+ */
+
+export const ConsentCategory = {
+  General: 'PARKING-GENERAL',
+  FineSms: 'PARKING-FINE-SMS',
+  FineEmail: 'PARKING-FINE-EMAIL',
+  FinePush: 'PARKING-FINE-PUSH',
+  CardExpirationSms: 'PARKING-CARD-EXPIRATION-SMS',
+  CardExpirationEmail: 'PARKING-CARD-EXPIRATION-EMAIL',
+  CardExpirationPush: 'PARKING-CARD-EXPIRATION-PUSH',
+} as const
+
+export type ConsentCategory = (typeof ConsentCategory)[keyof typeof ConsentCategory]
+
+/**
  *
  * @export
  * @interface ConsentItemDto
  */
 export interface ConsentItemDto {
   /**
-   * Consent category
-   * @type {string}
+   *
+   * @type {ConsentCategory}
    * @memberof ConsentItemDto
    */
-  category: ConsentItemDtoCategoryEnum
+  category: ConsentCategory
   /**
    * Whether the consent is valid (active)
    * @type {boolean}
@@ -163,19 +184,6 @@ export interface ConsentItemDto {
    */
   until?: number | null
 }
-
-export const ConsentItemDtoCategoryEnum = {
-  General: 'PARKING-GENERAL',
-  FineSms: 'PARKING-FINE-SMS',
-  FineEmail: 'PARKING-FINE-EMAIL',
-  FinePush: 'PARKING-FINE-PUSH',
-  CardExpirationSms: 'PARKING-CARD-EXPIRATION-SMS',
-  CardExpirationEmail: 'PARKING-CARD-EXPIRATION-EMAIL',
-  CardExpirationPush: 'PARKING-CARD-EXPIRATION-PUSH',
-} as const
-
-export type ConsentItemDtoCategoryEnum =
-  (typeof ConsentItemDtoCategoryEnum)[keyof typeof ConsentItemDtoCategoryEnum]
 
 /**
  *
@@ -333,11 +341,11 @@ export interface FeedbackFormDto {
    */
   to: string
   /**
-   * Language code of the feedback form
-   * @type {string}
+   *
+   * @type {Language}
    * @memberof FeedbackFormDto
    */
-  language: FeedbackFormDtoLanguageEnum
+  language: Language
   /**
    * Date of the creation
    * @type {string}
@@ -351,14 +359,6 @@ export interface FeedbackFormDto {
    */
   updatedAt: string
 }
-
-export const FeedbackFormDtoLanguageEnum = {
-  Sk: 'SK',
-  En: 'EN',
-} as const
-
-export type FeedbackFormDtoLanguageEnum =
-  (typeof FeedbackFormDtoLanguageEnum)[keyof typeof FeedbackFormDtoLanguageEnum]
 
 /**
  *
@@ -659,7 +659,7 @@ export interface InitiateProlongationRequestDto {
 }
 
 /**
- * Language code of the feedback form
+ * Language code of the resource
  * @export
  * @enum {string}
  */
@@ -1043,11 +1043,11 @@ export interface ResourceDto {
    */
   key: string
   /**
-   * Language code of the resource
-   * @type {string}
+   *
+   * @type {Language}
    * @memberof ResourceDto
    */
-  language: ResourceDtoLanguageEnum
+  language: Language
   /**
    * Value of the resource
    * @type {string}
@@ -1061,14 +1061,6 @@ export interface ResourceDto {
    */
   createdAt: string
 }
-
-export const ResourceDtoLanguageEnum = {
-  Sk: 'SK',
-  En: 'EN',
-} as const
-
-export type ResourceDtoLanguageEnum =
-  (typeof ResourceDtoLanguageEnum)[keyof typeof ResourceDtoLanguageEnum]
 
 /**
  *
@@ -1251,11 +1243,11 @@ export interface SaveResourceDto {
    */
   key: string
   /**
-   * Language code of the resource
-   * @type {string}
+   *
+   * @type {Language}
    * @memberof SaveResourceDto
    */
-  language: SaveResourceDtoLanguageEnum
+  language: Language
   /**
    * Value of the resource
    * @type {string}
@@ -1263,14 +1255,6 @@ export interface SaveResourceDto {
    */
   value: string
 }
-
-export const SaveResourceDtoLanguageEnum = {
-  Sk: 'SK',
-  En: 'EN',
-} as const
-
-export type SaveResourceDtoLanguageEnum =
-  (typeof SaveResourceDtoLanguageEnum)[keyof typeof SaveResourceDtoLanguageEnum]
 
 /**
  *
@@ -1801,11 +1785,11 @@ export interface TrackConsentChangePropertiesDto {
    */
   action: TrackConsentChangePropertiesDtoActionEnum
   /**
-   * Consent category (e.g. PARKING-FINE-SMS)
-   * @type {string}
+   *
+   * @type {ConsentCategory}
    * @memberof TrackConsentChangePropertiesDto
    */
-  category: TrackConsentChangePropertiesDtoCategoryEnum
+  category: ConsentCategory
   /**
    *
    * @type {TrackConsentChangePropertiesDtoValidUntil}
@@ -1827,18 +1811,6 @@ export const TrackConsentChangePropertiesDtoActionEnum = {
 
 export type TrackConsentChangePropertiesDtoActionEnum =
   (typeof TrackConsentChangePropertiesDtoActionEnum)[keyof typeof TrackConsentChangePropertiesDtoActionEnum]
-export const TrackConsentChangePropertiesDtoCategoryEnum = {
-  General: 'PARKING-GENERAL',
-  FineSms: 'PARKING-FINE-SMS',
-  FineEmail: 'PARKING-FINE-EMAIL',
-  FinePush: 'PARKING-FINE-PUSH',
-  CardExpirationSms: 'PARKING-CARD-EXPIRATION-SMS',
-  CardExpirationEmail: 'PARKING-CARD-EXPIRATION-EMAIL',
-  CardExpirationPush: 'PARKING-CARD-EXPIRATION-PUSH',
-} as const
-
-export type TrackConsentChangePropertiesDtoCategoryEnum =
-  (typeof TrackConsentChangePropertiesDtoCategoryEnum)[keyof typeof TrackConsentChangePropertiesDtoCategoryEnum]
 
 /**
  * @type TrackConsentChangePropertiesDtoValidUntil
@@ -2470,20 +2442,18 @@ export const AnnouncementsApiAxiosParamCreator = function (configuration?: Confi
     /**
      *
      * @summary Get all announcements paginated
-     * @param {string} language Language of the announcement in ISO 639-1 language code
      * @param {number} [page] Page number
      * @param {number} [pageSize] Items per page
+     * @param {string} [language] Language of the announcement in ISO 639-1 language code
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     announcementsControllerAnnouncementsGetMany: async (
-      language: string,
       page?: number,
       pageSize?: number,
+      language?: string,
       options: AxiosRequestConfig = {},
     ): Promise<RequestArgs> => {
-      // verify required parameter 'language' is not null or undefined
-      assertParamExists('announcementsControllerAnnouncementsGetMany', 'language', language)
       const localVarPath = `/announcements`
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL)
@@ -2636,25 +2606,25 @@ export const AnnouncementsApiFp = function (configuration?: Configuration) {
     /**
      *
      * @summary Get all announcements paginated
-     * @param {string} language Language of the announcement in ISO 639-1 language code
      * @param {number} [page] Page number
      * @param {number} [pageSize] Items per page
+     * @param {string} [language] Language of the announcement in ISO 639-1 language code
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     async announcementsControllerAnnouncementsGetMany(
-      language: string,
       page?: number,
       pageSize?: number,
+      language?: string,
       options?: AxiosRequestConfig,
     ): Promise<
       (axios?: AxiosInstance, basePath?: string) => AxiosPromise<AnnouncementsResponseDto>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.announcementsControllerAnnouncementsGetMany(
-          language,
           page,
           pageSize,
+          language,
           options,
         )
       return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)
@@ -2709,20 +2679,20 @@ export const AnnouncementsApiFactory = function (
     /**
      *
      * @summary Get all announcements paginated
-     * @param {string} language Language of the announcement in ISO 639-1 language code
      * @param {number} [page] Page number
      * @param {number} [pageSize] Items per page
+     * @param {string} [language] Language of the announcement in ISO 639-1 language code
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     announcementsControllerAnnouncementsGetMany(
-      language: string,
       page?: number,
       pageSize?: number,
+      language?: string,
       options?: AxiosRequestConfig,
     ): AxiosPromise<AnnouncementsResponseDto> {
       return localVarFp
-        .announcementsControllerAnnouncementsGetMany(language, page, pageSize, options)
+        .announcementsControllerAnnouncementsGetMany(page, pageSize, language, options)
         .then((request) => request(axios, basePath))
     },
     /**
@@ -2768,21 +2738,21 @@ export class AnnouncementsApi extends BaseAPI {
   /**
    *
    * @summary Get all announcements paginated
-   * @param {string} language Language of the announcement in ISO 639-1 language code
    * @param {number} [page] Page number
    * @param {number} [pageSize] Items per page
+   * @param {string} [language] Language of the announcement in ISO 639-1 language code
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
    * @memberof AnnouncementsApi
    */
   public announcementsControllerAnnouncementsGetMany(
-    language: string,
     page?: number,
     pageSize?: number,
+    language?: string,
     options?: AxiosRequestConfig,
   ) {
     return AnnouncementsApiFp(this.configuration)
-      .announcementsControllerAnnouncementsGetMany(language, page, pageSize, options)
+      .announcementsControllerAnnouncementsGetMany(page, pageSize, language, options)
       .then((request) => request(this.axios, this.basePath))
   }
 
