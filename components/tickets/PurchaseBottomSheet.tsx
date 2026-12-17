@@ -62,6 +62,12 @@ const PurchaseBottomSheet = forwardRef<BottomSheet, Props>(
                 </Typography>
               </FlexRow>
 
+              {/* Service fee can change in future, but is currently 0 */}
+              <FlexRow>
+                <Typography variant="default">{t('PurchaseBottomSheet.serviceFee')}</Typography>
+                <Typography variant="default-bold">{formatPrice(0, locale)}</Typography>
+              </FlexRow>
+
               {/* Is this ever used? */}
               {udr?.rpkInformation ? (
                 <Panel className="bg-warning-light">

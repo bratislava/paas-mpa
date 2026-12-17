@@ -271,6 +271,7 @@
   "PurchaseBottomSheet.creditBpkUsed": "Bonusová karta",
   "PurchaseBottomSheet.creditNpkUsed": "Návštevnícka karta",
   "PurchaseBottomSheet.parkingTime": "Parkovanie {{time}}",
+  "PurchaseBottomSheet.serviceFee": "Servisný poplatok",
   "PurchaseBottomSheet.tax": "Daň",
   "PurchaseScreen.backToMap": "Späť na mapu",
   "PurchaseScreen.chooseParkingZoneEmptyControlLabel": "Vyberte úsek parkovania",
